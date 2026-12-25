@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "environment": {
+    "example_file": "not-required"
+  },
+  "flutter": {
+    "state_management": "riverpod"
+  },
+  "product": {
+    "application_id": "com.sgapps.pdf_free",
+    "names": {
+      "en": "PDF Free",
+      "pt-BR": "PDF Livre"
+    },
+    "pdf_package": "pdfrx",
+    "first_release_page_rotate_delete": true
+  }
+}

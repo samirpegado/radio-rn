@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ajustes</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;padding:48px 20px 24px;display:flex;flex-direction:column;gap:16px;background:#F6F7F2;color:#14201C;font-family:Manrope,sans-serif">
+  <h1 style="margin:0;font-size:24px;font-weight:800">Ajustes</h1>
+  <h2 style="margin:8px 0 0;font-size:16px;font-weight:800">Idioma</h2>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid #74827C;border-radius:24px;overflow:hidden">
+    <button aria-pressed="true" style="height:48px;border:0;background:#0F7A5A;color:#fff;font:800 15px Manrope,sans-serif">Português (BR)</button>
+    <button aria-pressed="false" style="height:48px;border:0;background:transparent;color:#14201C;font:600 15px Manrope,sans-serif">English</button>
+  </div>
+  <button style="margin-top:8px;height:56px;border:0;border-radius:16px;background:#fff;color:#14201C;text-align:left;padding:0 18px;font:600 16px Manrope,sans-serif">Doação</button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {}
+</script>
+</body>
+</html>
