@@ -69,6 +69,8 @@ LEIA-ME.md        kit de identidade
 
 Os PDFs ficam no aparelho. O app não pede conta e não usa SDK de anúncios. Compartilhar ou imprimir só acontece quando a pessoa inicia essa ação.
 
+A política completa está em [`PRIVACY.md`](PRIVACY.md).
+
 ## Contato
 
 SG APPS DESENVOLVIMENTO DE SOFTWARE  

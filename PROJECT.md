@@ -243,7 +243,7 @@ A assinatura de release usa `android/key.properties` e o keystore de upload fora
 - Sem SDK de anúncios, analytics de ads ou login social.
 - PDFs não saem do aparelho, exceto quando o usuário compartilha ou imprime.
 - Doação via Pix é externa ao app (copiar chave). Não usar Play Billing para “doar e liberar”.
-- Política de privacidade simples: dados locais, sem conta, sem venda de dados.
+- Política de privacidade simples: dados locais, sem conta, sem venda de dados. O texto está em `PRIVACY.md`.
 - Permissões declaradas só as necessárias para abrir, salvar, compartilhar e imprimir.
 
 ## 13. Qualidade
