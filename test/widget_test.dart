@@ -1,64 +1,46 @@
-import 'dart:convert';
-
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pdf_free/app.dart';
-import 'package:pdf_free/screens/home_screen.dart';
-import 'package:pdf_free/screens/settings_screen.dart';
+import 'package:radio_rn/app.dart';
+import 'package:radio_rn/audio/radio_player.dart';
+import 'package:radio_rn/data/catalog_api.dart';
+import 'package:radio_rn/data/catalog_repository.dart';
+import 'package:radio_rn/data/models/station.dart';
+import 'package:radio_rn/favorites_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+class _FakeApi implements CatalogApi {
+  @override
+  Future<int> fetchRevision() async => 1;
+
+  @override
+  Future<List<Station>> fetchStations() async => const [
+        Station(
+          id: '83efa83d-62e8-4c75-a821-150179f193a4',
+          slug: 'marinha-fm-natal',
+          name: 'Rádio Marinha',
+          city: 'Natal',
+          frequency: '100.1 FM',
+          streamUrl: 'https://example.com/stream',
+        ),
+      ];
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() {
+  setUp(() async {
     SharedPreferences.setMockInitialValues({});
+    await FavoritesController.instance.load();
   });
 
-  testWidgets('tela inicial mostra nome, busca e estado vazio', (tester) async {
-    await tester.pumpWidget(
-      const ProviderScope(child: PdfFreeApp(home: HomeScreen())),
-    );
+  testWidgets('lista a rádio do catálogo', (tester) async {
+    final catalog = CatalogRepository(api: _FakeApi());
+    await catalog.sync();
+    final player = RadioPlayer();
+
+    await tester.pumpWidget(RadioRnApp(catalog: catalog, player: player));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('PDF'), findsWidgets);
-    expect(find.text('Open PDF'), findsOneWidget);
-    expect(find.text('No recent PDFs yet. Tap Open PDF to start.'), findsOneWidget);
-  });
-
-  testWidgets('tela inicial lista PDFs recentes salvos', (tester) async {
-    SharedPreferences.setMockInitialValues({
-      'recent_documents': jsonEncode([
-        {
-          'id': 'a',
-          'path': '/tmp/a.pdf',
-          'name': 'Contrato.pdf',
-          'page': 2,
-          'pageCount': 5,
-          'openedAt': DateTime(2026, 1, 2).toIso8601String(),
-          'favorite': false,
-          'bookmarkedPage': null,
-        },
-      ]),
-    });
-
-    await tester.pumpWidget(
-      const ProviderScope(child: PdfFreeApp(home: HomeScreen())),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Contrato.pdf'), findsOneWidget);
-    expect(find.text('No recent PDFs yet. Tap Open PDF to start.'), findsNothing);
-  });
-
-  testWidgets('ajustes permitem trocar o idioma', (tester) async {
-    await tester.pumpWidget(
-      const ProviderScope(child: PdfFreeApp(home: SettingsScreen())),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Settings'), findsOneWidget);
-    await tester.tap(find.text('Português (BR)'));
-    await tester.pumpAndSettle();
-    expect(find.text('Ajustes'), findsOneWidget);
+    expect(find.text('Rádio Marinha'), findsOneWidget);
+    expect(find.text('Natal · 100.1 FM'), findsOneWidget);
   });
 }

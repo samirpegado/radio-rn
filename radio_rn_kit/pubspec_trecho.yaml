@@ -1,0 +1,41 @@
+# Junte ao pubspec.yaml do projeto
+dependencies:
+  flutter_svg: any
+  shared_preferences: any
+  url_launcher: any
+
+dev_dependencies:
+  flutter_launcher_icons: any
+  flutter_native_splash: any
+
+flutter:
+  assets:
+    - assets/icons/
+    - assets/brand/
+  fonts:
+    - family: Sora
+      fonts:
+        - asset: assets/fonts/Sora-Regular.ttf
+        - asset: assets/fonts/Sora-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Sora-ExtraBold.ttf
+          weight: 800
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  image_path: assets/launcher/app_icon.png
+  adaptive_icon_background: "#0B3A5B"
+  adaptive_icon_foreground: assets/launcher/adaptive_foreground.png
+  adaptive_icon_foreground_inset: 0
+  adaptive_icon_monochrome: assets/launcher/adaptive_monochrome.png
+
+flutter_native_splash:
+  color: "#FFF7EA"
+  color_dark: "#0A1622"
+  image: assets/launcher/splash.png
+  android_12:
+    color: "#FFF7EA"
+    color_dark: "#0A1622"
+    image: assets/launcher/splash.png

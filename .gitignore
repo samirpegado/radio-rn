@@ -44,13 +44,11 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Signing secrets
-**/key.properties
-**/*.jks
-**/*.keystore
-
-# Local MCP snapshots
-.playwright-mcp/
-
 # Widget Preview related
 .widget_preview/
+
+# Local public client config (anon / publishable). Never commit service_role.
+/dart_defines.json
+.env
+.env.*
+

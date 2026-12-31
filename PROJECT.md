@@ -1,290 +1,378 @@
-# PDF Free — especificação do produto
+# Radio RN — especificação do produto
 
-Documento de referência para implementar o app. Fontes: pedido do produto, `LEIA-ME.md`, kit visual em `claude_design/`, código em `lib/` e `assets/`.
+## 1. Visão
 
-## 1. O que é
+O Radio RN é um aplicativo para celular e para o navegador que reproduz, via streaming, as rádios do Rio Grande do Norte. A pessoa escolhe uma emissora e ouve a transmissão ao vivo, no telefone, no carro ou na versão web instalável (PWA).
 
-**PDF Free** é um leitor e editor simples de PDF para **Android**.
+Existem vários apps e sites com essa proposta. A maior parte das emissoras já tem um site com player web. O Radio RN usa essa mesma infraestrutura: o catálogo guarda a URL pública do stream de cada rádio, e o app reproduz esse stream diretamente.
 
-O app existe porque a Play Store está cheia de leitores de PDF que pedem conta, cobram assinatura ou enchem a tela de anúncios. O PDF Free faz o essencial — abrir, ler, marcar e salvar — **100% grátis**, **sem anúncios** e **sem login**.
+O produto é **100% gratuito e sem anúncios**. Não há login, assinatura nem compra in-app. Doação via Pix é voluntária e não libera recurso nenhum.
 
-Tagline da identidade: **Abra, leia, marque. Sem anúncios.**
+## 2. Público e problema
 
-Nome interno do repositório: `pdf_free`.  
-Nomes de produto: **PDF Free** (inglês) e **PDF Livre** (português). Os dois entram na interface, no launcher e na Play Store, conforme o idioma.
+- **Quem usa:** ouvintes no RN (e quem acompanha rádios do estado) que querem um app simples, sem propaganda, para ouvir no dia a dia, no carro e no navegador.
+- **Problema:** apps de rádio costumam ter anúncios, cadastro ou catálogo genérico demais. Os sites das emissoras funcionam no navegador, mas não oferecem favoritos locais, segundo plano estável, instalação como app nem Android Auto / CarPlay de forma unificada.
+- **Proposta:** um catálogo só do RN, fácil de manter, player estável, PWA instalável e integração com o carro.
 
-## 2. Princípios
+## 3. Princípios
 
-1. **Grátis de verdade.** Todos os recursos do app ficam disponíveis sem pagamento, sem trial e sem conta.
-2. **Zero anúncios.** Nenhum SDK de ads, banner, interstitial ou “assista para desbloquear”.
-3. **Sem conta.** O usuário abre o app e usa. Nada de cadastro, nuvem obrigatória ou sincronização.
-4. **Arquivos no aparelho.** PDFs são lidos e gravados localmente. O app não envia documentos para servidor.
-5. **Doação voluntária.** Pix e contato existem para apoiar o projeto. Doar **não libera** nenhum recurso (regra da Play Store e do próprio produto).
-6. **Simples.** Leitor/editor direto, sem suíte de escritório, OCR pesado ou colaboração em tempo real.
-7. **Privacidade.** Sem tracking de anúncios. Preferências ficam no aparelho.
+1. Gratuito e sem anúncios em todas as plataformas.
+2. Sem conta de usuário.
+3. Favoritos e preferências só no aparelho.
+4. A única conversa com o servidor é ler o catálogo de rádios.
+5. Cache local: o app abre e toca mesmo sem rede, se já houver lista gravada.
+6. Ao abrir, pergunta só se o catálogo mudou; baixa a lista completa apenas quando a revisão for diferente.
+7. Incluir e remover rádio é operação no banco, sem publicar nova versão do app.
+8. No carro, a interface segue os templates do Android Auto e do CarPlay.
+9. A versão web é um PWA: instalável, com ícone próprio, cache do app e funcionamento offline do catálogo já baixado.
 
-## 3. Público
+## 4. Escopo do MVP
 
-Pessoas no Android que precisam abrir um PDF no celular — contrato, apostila, comprovante, boleto — e marcar ou assinar sem criar conta e sem ver propaganda.
+### Incluído
 
-Uso típico:
+- Lista de rádios ativas do RN
+- Busca por nome
+- Filtro por cidade
+- Favoritos locais
+- Player ao vivo: play, pause, stop, anterior, próxima, volume
+- Reprodução em segundo plano, notificação e tela bloqueada
+- Timer de sono
+- Compartilhar a rádio (nome + site, quando houver)
+- Mini player persistente
+- Temas claro e escuro do kit
+- Tela de doação do kit
+- Sincronização do catálogo com revisão + cache
+- Android Auto e CarPlay: navegar favoritos / cidades / lista e controlar o play
+- Versão web como PWA: lista, busca, cidades, favoritos, player, doação, instalação na tela inicial e cache do app
 
-- abrir um PDF recebido no WhatsApp, e-mail ou gerenciador de arquivos;
-- continuar a leitura de onde parou;
-- grifar, desenhar, escrever ou assinar;
-- salvar e compartilhar o arquivo.
+### Fora do MVP
 
-## 4. Plataforma e distribuição
+- Anúncios, analytics de propaganda, paywall
+- Login, perfil, sincronizar favoritos na nuvem
+- Comentários, chat, programação completa da grade
+- Gravar a transmissão
+- Podcasts e programas sob demanda
+- Now playing editorial (nome da música) como dependência do backend — se o stream enviar metadado ICY, o player pode exibir; o catálogo não precisa disso
+- App desktop nativo
+- Android Auto e CarPlay na versão web
+- Proxy ou retransmissão própria do áudio (o aparelho ou o navegador conecta no stream da emissora)
 
-| Item | Decisão |
-| --- | --- |
-| Plataforma alvo | Android (Play Store) |
-| Stack | Flutter / Dart |
-| Conta de usuário | Não |
-| Anúncios | Não |
-| Pagamento in-app | Não |
-| Monetização | Doação voluntária via Pix + contato comercial |
-| Idiomas | Português (BR) e inglês |
-| Nome em inglês | PDF Free |
-| Nome em português | PDF Livre |
-| `applicationId` | `com.sgapps.pdf_free` |
-| State management | Riverpod (`flutter_riverpod`) |
-| Pacote de PDF | `pdfrx` |
-| iOS | Fora do escopo atual. O kit já prevê ocultar Pix no iOS (regra 3.1.1), mas o repositório hoje só tem Android |
+## 5. Experiência no celular
 
-## 5. Estado atual do repositório
+### Abertura
 
-O app Flutter Android está implementado:
+1. Splash do kit (`#FFF7EA` / `#0A1622`).
+2. Carrega favoritos e o cache do catálogo.
+3. Mostra a lista imediatamente se o cache existir.
+4. Em paralelo, consulta a revisão remota e atualiza só se necessário.
+5. Sem cache e sem rede: estado vazio com “Tentar de novo”.
 
-- kit de identidade ligado ao `pubspec.yaml`, ícone e splash;
-- Início, Leitor/editor, Páginas, Ajustes e Doação;
-- recentes, favoritos, última página e busca;
-- abrir PDF pelo seletor e por intent “Abrir com”;
-- grifar, sublinhar, desenhar, texto, assinatura, borracha, desfazer/refazer;
-- girar e excluir página, salvar, compartilhar e imprimir;
-- Riverpod, `pdfrx` e gravação de anotações com `paperlet`.
+### Início
 
-Os arquivos abertos são copiados para a pasta interna do app antes da leitura e da edição.
+- Cabeçalho com a marca Radio RN
+- Campo de busca
+- Atalhos: Todas, Favoritos, Cidades
+- Lista: logo (ou símbolo do app), nome, cidade, frequência
+- Toque na rádio inicia o stream
+- Coração marca ou desmarca favorito
 
-## 6. Telas
+### Player
 
-Referência visual: `claude_design/` (viewport 390×844).
+- Nome, cidade e frequência
+- Play / pause / stop
+- Anterior e próxima na lista atual (todas, favoritos ou cidade filtrada)
+- Volume
+- Timer de sono (15 / 30 / 45 / 60 min e desligar)
+- Compartilhar
+- Estado de buffering e erro com nova tentativa
 
-### 6.1 Início
+### Doação
 
-- Título **PDF Livre** em português e **PDF Free** em inglês.
-- Ícone de coração → Doação.
-- Ícone de engrenagem → Ajustes.
-- Campo **Buscar arquivos**.
-- Lista **Recentes**: miniatura, nome, página atual / total, quando foi aberto.
-- Botão flutuante **Abrir PDF**.
-- Estado vazio quando ainda não há recentes.
+Reutilizar `DonationScreen` do kit. Pix visível no Android e oculto no iOS. A doação não altera o app.
 
-### 6.2 Leitor / editor
+## 6. Experiência no carro
 
-- Nome do arquivo no topo.
-- Página do PDF em área de leitura, com zoom e rolagem.
-- Indicador **página atual de total**.
-- Barra inferior com as ações principais do mockup:
-  - **Grifar** (amarelo `#FFD44A`);
-  - **Desenhar**;
-  - **Texto**;
-  - **Assinar**;
-  - **Páginas**.
-- O kit de ícones também prevê: sublinhar, borracha, desfazer, refazer, favorito, marcador, modo noite, compartilhar, salvar, imprimir, girar página, excluir página, buscar no documento.
-- Tema escuro no mockup do leitor; o app deve respeitar o tema do sistema e o modo noite.
+Android Auto e CarPlay **não** exibem a UI Flutter. O sistema desenha listas e a tela Now Playing. O app entrega dados e comandos.
 
-### 6.3 Ajustes
+Árvore rasa, adequada para dirigir:
 
-Já implementada em `lib/screens/settings_screen.dart`:
+1. Favoritos
+2. Cidades
+3. Todas as rádios
 
-- idioma: Português (BR) / English;
-- atalho para Doação.
+Regras:
 
-Pode ganhar depois: tema (sistema / claro / escuro) e limpar recentes.
+- Poucos níveis (raiz → pasta → rádio)
+- Itens essenciais primeiro (favoritos)
+- Artwork leve (logo da rádio ou ícone do app)
+- Play, pause, próxima e anterior no volante / tela do carro
+- Sem busca por texto no carro no MVP
 
-### 6.4 Doação
+O mesmo `AudioHandler` atende celular, notificação, Android Auto e CarPlay. Na web, o player usa o áudio do navegador; os templates de carro ficam só nos apps nativos.
 
-Já implementada em `lib/screens/donation_screen.dart`:
+## 6.1 Experiência na web (PWA)
 
-- texto de apoio, sem anúncios;
-- chave Pix (CNPJ) `64.320.778/0001-60`;
-- favorecido `SG APPS DESENVOLVIMENTO DE SOFTWARE`;
-- copiar chave;
-- aviso: doação voluntária, não libera recurso;
-- contato `sgapps@gmail.com` para software sob medida.
+A versão web é o mesmo app Flutter, publicado em HTTPS e instalável como PWA.
 
-No Android o Pix aparece. A doação nunca desbloqueia função.
+Requisitos:
 
-## 7. Funcionalidades
+- Manifesto com nome **Radio RN**, ícones 192 e 512, cores do kit e `display: standalone`
+- Service worker próprio (`web/sw.js`): o app abre a partir do cache depois da primeira visita. O service worker padrão do Flutter está descontinuado e não entra no build (`--pwa-strategy=none`)
+- Instalação pela opção do navegador (“Adicionar à tela inicial” / “Instalar app”)
+- Catálogo, favoritos e revisão no armazenamento local do navegador, no mesmo fluxo de revisão + cache
+- Lista, busca, cidades, favoritos, player, timer de sono, compartilhar e doação
+- Layout usável em celular e em tela larga (lista + player)
+- HTTPS obrigatório; stream HTTP da emissora pode ser bloqueado pelo navegador (conteúdo misto)
+- Stream precisa permitir reprodução no navegador (CORS / tipo de mídia). Se a URL só toca no app nativo, a rádio pode ficar ativa no celular e falhar na web — isso entra no checklist de streams
 
-### 7.1 MVP (obrigatório para o primeiro uso real)
+Limites aceitos no MVP web:
 
-**Abrir e ler**
+- Segundo plano e tela bloqueada dependem do navegador; não há garantia igual à do app nativo
+- Sem Android Auto e sem CarPlay
+- Sem notificação nativa de mídia equivalente à do celular
 
-- Abrir PDF pelo seletor de arquivos do Android.
-- Abrir PDF quando outro app dispara “Abrir com” / compartilhar para o PDF Free / PDF Livre.
-- Renderizar páginas com boa qualidade, zoom por pinça e rolagem contínua.
-- Ir para página, ver miniaturas e lembrar a última página lida.
-- Buscar texto no documento, quando o PDF tiver texto extraível.
-- Modo leitura confortável em tema claro e escuro.
+A hospedagem da PWA (Firebase Hosting, Cloudflare Pages, GitHub Pages ou equivalente) fica para a implementação; o build é `flutter build web`.
 
-**Organizar**
+## 7. Catálogo e origem dos streams
 
-- Lista de recentes com progresso.
-- Busca nos recentes pelo nome do arquivo.
-- Favoritar um arquivo recente.
-- Remover item da lista de recentes (não apaga o arquivo original, salvo ação explícita).
+Cada rádio no banco representa uma emissora real. Campos mínimos: nome, cidade, frequência, site e URL do stream.
 
-**Editar de forma simples**
+Como obter o stream:
 
-- Grifar texto.
-- Sublinhar.
-- Desenho livre.
-- Caixa de texto sobre a página.
-- Assinatura manuscrita (desenhar e posicionar).
-- Borracha para anotações feitas no app.
-- Desfazer / refazer.
-- Girar página. Entra no primeiro release.
-- Excluir página, com confirmação. Entra no primeiro release.
-- Salvar alterações no arquivo ou como cópia.
-- Compartilhar o PDF.
-- Imprimir.
+1. Abrir o site oficial da rádio (ou o player que ela publica).
+2. Identificar a URL pública de áudio (Icecast, SHOUTcast, HLS ou equivalente).
+3. Preferir HTTPS.
+4. Guardar um stream reserva quando a emissora oferecer.
+5. Validar se o endereço toca fora do navegador (muitos players web só encapsulam essa URL).
 
-**Sistema**
+O app **não** raspa o HTML do site na hora de tocar. A URL fica no banco. Se a rádio mudar o servidor, atualiza-se o registro e a revisão do catálogo sobe; os aparelhos baixam a lista nova na próxima abertura.
 
-- Permissões mínimas: acesso ao arquivo escolhido pelo usuário (Storage Access Framework). Evitar permissão ampla de armazenamento quando o seletor bastar.
-- Funcionar offline.
-- Não pedir login.
-- Não exibir anúncio em nenhum fluxo.
+Fontes auxiliares para descobrir emissoras (diretórios públicos, cadastro de radiodifusão) servem só para montar a lista inicial. A URL de reprodução deve ser a da própria rádio ou do provedor que ela usa.
 
-### 7.2 Fora do MVP
+Rádio sem stream estável fica `is_active = false` e some do app na próxima sincronização.
 
-Deixar para depois, se o produto continuar simples:
+## 8. Backend (Supabase)
 
-- OCR de PDF escaneado;
-- conversão PDF ↔ Word/imagem;
-- juntar/dividir vários PDFs como ferramenta isolada;
-- formulários PDF avançados e certificados digitais;
-- nuvem, sync, colaboração;
-- conta, assinatura, compra in-app;
-- versão iOS / web / desktop.
+O Supabase guarda apenas o catálogo. Não há tabela de usuários, favoritos nem histórico de escuta.
 
-## 8. Identidade visual
+### 8.1 Tabelas
 
-Seguir o kit. Não reinventar cores, fonte ou ícones.
+O banco é compartilhado com outros projetos. As tabelas deste app usam o prefixo `radio_`.
 
-| Token | Valor | Uso |
+`radio_catalog_meta` — uma linha com a revisão do catálogo.
+
+| Coluna | Tipo | Notas |
 | --- | --- | --- |
-| Verde | `#0F7A5A` | marca e ações |
-| Tinta | `#14201C` | texto |
-| Marca-texto | `#FFD44A` | grifo e destaque — **nunca** texto sobre fundo claro |
-| Menta | `#D5EDE3` | seleção |
-| Papel | `#F6F7F2` | fundo claro |
-| Fundo escuro | `#101613` | tema escuro / leitor |
+| `id` | `int` | Sempre `1` |
+| `revision` | `bigint` | Sobe a cada mudança relevante |
+| `updated_at` | `timestamptz` | Última alteração |
 
-- Fonte: **Manrope** (Regular, SemiBold 600, ExtraBold 800), licença OFL em `assets/fonts/OFL.txt`.
-- Ícones: traço 1,8 em grade 24, em `assets/icons/`, via `PdfFreeIcon`.
-- Logos: `assets/brand/` (`PDF Free` e `PDF Livre`, claro/escuro). Texto já em curvas.
-- Ícone e splash: `assets/launcher/`.
-- Tema: `pdfFreeTheme(pdfFreeLight)` e `pdfFreeTheme(pdfFreeDark)`.
+`radio_stations` — rádios.
 
-No `MaterialApp`, usar `PdfFreeApp` de `lib/app.dart`. Idioma escolhido fica salvo.
+| Coluna | Tipo | Notas |
+| --- | --- | --- |
+| `id` | `uuid` | Identificador estável (favoritos usam este id) |
+| `slug` | `text` | Único, legível |
+| `name` | `text` | Nome de exibição |
+| `city` | `text` | Município |
+| `frequency` | `text` | Ex.: `104.7 FM` |
+| `band` | `text` | `FM`, `AM` ou `WEB` |
+| `stream_url` | `text` | URL principal, HTTPS |
+| `stream_url_backup` | `text` | Opcional |
+| `website_url` | `text` | Site da emissora |
+| `logo_url` | `text` | URL pública da logo |
+| `genre` | `text` | Opcional |
+| `is_active` | `boolean` | `false` remove do app |
+| `sort_order` | `int` | Ordem manual |
+| `updated_at` | `timestamptz` | Atualizado por trigger |
 
-## 9. Idioma
+### 8.2 Revisão automática
 
-- Padrão: idioma do aparelho; português → `pt-BR`; qualquer outro → inglês.
-- Troca manual em Ajustes, persistida com `shared_preferences`.
-- Nome visível: **PDF Livre** em `pt-BR` e **PDF Free** em inglês (título da tela inicial, `MaterialApp.title`, label do launcher e ficha da Play Store).
-- Textos de doação e demais strings seguem o mesmo idioma. Hoje os ARBs ainda dizem “PDF Free” em português; isso deve ser alinhado na implementação.
-- Novos textos de UI entram em `lib/l10n/app_pt.arb` e `app_en.arb`. Não hardcodar string de interface.
+Triggers em `radio_stations` (insert, update, delete) incrementam `radio_catalog_meta.revision` e atualizam `updated_at`. Assim, incluir, editar, desativar ou apagar uma rádio no painel já sinaliza mudança para o app.
 
-## 10. Arquitetura sugerida
+### 8.3 API
 
-Manter Flutter, widgets pequenos e lógica fora da UI.
+Leitura anônima, sem login.
+
+**Revisão** — chamada sempre que o app abre:
+
+```http
+POST /rest/v1/rpc/radio_get_catalog_revision
+```
+
+Resposta: um número (`bigint`). Função `STABLE`, `SECURITY INVOKER`, executável pelo papel `anon`.
+
+**Lista** — só quando a revisão remota for diferente da local:
+
+```http
+GET /rest/v1/radio_stations?is_active=eq.true&order=sort_order.asc,name.asc
+```
+
+O cliente usa a chave `anon`. RLS:
+
+- `anon` pode `SELECT` em `radio_catalog_meta`
+- `anon` pode `SELECT` em `radio_stations` onde `is_active = true`
+- `anon` não pode inserir, atualizar nem apagar
+- escrita só pelo painel / service role
+
+A chave `anon` pode ir no app (é pública por desenho do Supabase). A `service_role` nunca entra no aplicativo.
+
+### 8.4 Manutenção
+
+Incluir rádio: inserir linha com stream válido e `is_active = true`.
+
+Remover do app: `is_active = false` (favoritos antigos daquele id simplesmente deixam de aparecer).
+
+Corrigir stream: atualizar `stream_url`. A revisão sobe e os aparelhos atualizam o cache.
+
+## 9. Cache e sincronização
+
+Gravar no aparelho:
+
+- `catalog_revision` (inteiro)
+- JSON da última lista baixada
+- instante da última sincronização bem-sucedida
+
+Fluxo ao abrir (e ao voltar do segundo plano se a última checagem tiver mais de algumas horas — opcional depois do MVP):
+
+```
+ler cache → mostrar lista
+chamar radio_get_catalog_revision
+  se falhar a rede → manter cache
+  se revisão igual → fim
+  se revisão diferente → GET radio_stations → substituir cache → gravar revisão
+```
+
+Primeira instalação sem rede: lista vazia até haver conexão.
+
+O player usa a URL que está no cache. Se o stream falhar, tenta `stream_url_backup` quando existir.
+
+Favoritos: conjunto de `id` em `shared_preferences`, via `FavoritesController` do kit. Sem envio ao servidor.
+
+## 10. Arquitetura do app
+
+```
+UI Flutter (lista, player, doação)
+        │
+        ▼
+Estado (lista, favoritos, player)
+        │
+        ├── CatalogRepository  → cache local + Supabase
+        ├── FavoritesController → shared_preferences
+        └── RadioAudioHandler  → just_audio
+                 │
+                 ├── notificação / tela bloqueada (Android / iOS)
+                 ├── Android Auto (MediaBrowser)
+                 ├── CarPlay (templates + Now Playing)
+                 └── Web PWA (áudio do navegador + service worker)
+```
+
+Pastas previstas:
 
 ```
 lib/
-  main.dart                 # binding, locale, runApp
-  app.dart                  # MaterialApp já existente
-  locale_controller.dart
-  theme/
-  l10n/
-  screens/                  # início, leitor, ajustes, doação
-  features/ ou services/    # PDF, recentes, arquivos, anotações
+  main.dart
+  app.dart
+  theme/                 # kit
+  features/
+    stations/            # lista, busca, cidade
+    player/              # mini player e tela cheia
+    favorites/
+    donation/            # kit
+    sleep_timer/
+    car/                 # árvore Android Auto / CarPlay
+  data/
+    catalog_repository.dart
+    catalog_cache.dart
+    supabase_catalog_api.dart
+    models/station.dart
+  audio/
+    radio_audio_handler.dart
 ```
 
-Separação mínima:
+O kit já traz tema, ícones, favoritos e doação. O scaffold atual ainda não integrou esse kit.
 
-- **UI**: telas e widgets.
-- **Domínio**: documento aberto, página atual, ferramentas de anotação, recentes.
-- **Dados**: leitura/gravação de PDF, storage local de preferências e histórico.
+Identificadores propostos:
 
-State management: **Riverpod** (`flutter_riverpod`). Foi escolhido no lugar de Provider porque o leitor depende de estado assíncrono (abrir PDF, recentes, salvar) e de testes fora da árvore de widgets. O `LocaleController` atual pode continuar com `ValueNotifier` até ser migrado.
+- Nome: Radio RN
+- Android: `com.sgapps.radio_rn`
+- iOS: `com.sgapps.radioRn`
 
-Biblioteca de PDF: **`pdfrx`**. No pub.dev, em 25/12/2026, é o pacote de visualização/edição com nota máxima (160/160), licença MIT, uso offline e APIs para renderizar, anotar, girar e excluir páginas. `flutter_pdfview` também tem 160/160 e mais likes, mas é leitor. Syncfusion tem mais likes e licença comercial, inadequada para um app 100% grátis sem restrição de licença.
+## 11. Pacotes previstos
 
-## 11. Android
+| Pacote | Uso |
+| --- | --- |
+| `just_audio` | Streams Icecast / SHOUTcast / HLS |
+| `audio_service` | Segundo plano, notificação, Android Auto |
+| `audio_session` | Foco de áudio (ligação, outro app) |
+| `supabase_flutter` | Revisão e lista |
+| `shared_preferences` | Cache, favoritos, revisão |
+| `flutter_svg` | Ícones do kit |
+| `url_launcher` | E-mail e site da rádio |
+| `share_plus` | Compartilhar |
+| `flutter_carplay` | Templates CarPlay (e ponte com o handler) |
+| `flutter_launcher_icons` / `flutter_native_splash` | Kit |
 
-Obrigatório na implementação:
+Versões de referência no momento desta especificação: `just_audio` 0.10.6, `audio_service` 0.18.19, `supabase_flutter` 2.18.6, `flutter_carplay` 1.7.1. Na implementação, usar a estável atual de cada pacote.
 
-- `applicationId` e `namespace`: `com.sgapps.pdf_free`;
-- label do app: **PDF Livre** em português e **PDF Free** nos demais idiomas (hoje está `pdf_free`);
-- intent de launcher já existe;
-- intent para abrir `application/pdf` (VIEW / SEND), para o app aparecer em “Abrir com”;
-- `<queries>` de `mailto` / `SENDTO`, como pede `LEIA-ME.md`;
-- ícone adaptativo e splash do kit (`flutter_launcher_icons`, `flutter_native_splash`);
-- `minSdk` compatível com o Flutter atual e com `pdfrx` (o pacote pede Flutter 3.50 / Dart 3.14 ou superior).
+## 12. Permissões e plataforma
 
-A assinatura de release usa `android/key.properties` e o keystore de upload fora do repositório. Sem esse arquivo, o build local ainda cai na chave de debug.
+**Android:** `INTERNET`, `WAKE_LOCK`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`. Activity do `audio_service`. Meta-data de Android Auto (`automotive_app_desc` com uso `media`). Queries `mailto` para o contato do kit.
 
-## 12. Privacidade e Play Store
+**iOS:** `UIBackgroundModes` = `audio`. Entitlement CarPlay de áudio. ATS: streams HTTPS.
 
-- Sem SDK de anúncios, analytics de ads ou login social.
-- PDFs não saem do aparelho, exceto quando o usuário compartilha ou imprime.
-- Doação via Pix é externa ao app (copiar chave). Não usar Play Billing para “doar e liberar”.
-- Política de privacidade simples: dados locais, sem conta, sem venda de dados. O texto está em `PRIVACY.md`.
-- Permissões declaradas só as necessárias para abrir, salvar, compartilhar e imprimir.
+**Web / PWA:** HTTPS, `manifest.json`, service worker gerado no `flutter build web`, ícones e `theme-color` do kit. O navegador precisa alcançar o Supabase e o stream da rádio.
 
-## 13. Qualidade
+**Rede:** o aparelho ou o navegador baixa o catálogo no Supabase e o áudio no servidor da rádio. Sem intermediário de mídia nosso.
 
-- Abrir um PDF comum de algumas dezenas de páginas sem travar a UI.
-- Recentes e última página sobrevivem a fechar o app.
-- Falha ao abrir arquivo corrompido mostra erro claro, sem crash.
-- Alvos de toque confortáveis (ações principais ≥ 48 dp, como no mockup).
-- Contraste adequado nos dois temas. Amarelo só como marca-texto.
-- Testes: widget das telas principais e testes da lógica de recentes/progresso. Ainda não há pasta `test/`.
+## 13. Requisitos não funcionais
 
-## 14. Ordem de implementação
+- Abrir a lista em cache em menos de um segundo em aparelho intermediário
+- Checagem de revisão leve (um número, sem a lista inteira)
+- Sem crash quando o stream cai; mensagem e retry
+- Contraste dos temas do kit; alvos de toque confortáveis
+- Sem SDK de anúncios e sem tracking de propaganda
+- Catálogo utilizável offline após a primeira sincronização
+- PWA instalável e reabrível a partir do cache do app
+- Textos da UI em português
 
-1. Integrar o kit (`LEIA-ME.md`): `pubspec.yaml`, assets, l10n, ícones, splash, `main.dart` → `PdfFreeApp`.
-2. Trocar o Hello World pela tela Início (mesmo vazia).
-3. Abrir PDF pelo seletor e renderizar no leitor.
-4. Recentes + última página.
-5. Intent “Abrir com” PDF.
-6. Ferramentas de marcação: grifar, desenhar, texto, assinatura, desfazer.
-7. Páginas: miniaturas, girar, excluir. Obrigatório no primeiro release.
-8. Salvar, compartilhar, imprimir.
-9. Busca, favoritos, modo noite.
-10. Ajustes de publicação: nomes PDF Free / PDF Livre, ícone, privacidade, assinatura.
+## 14. Segurança e privacidade
 
-## 15. Critério de pronto do produto
+- Sem conta e sem dado pessoal no servidor
+- Favoritos não saem do aparelho
+- RLS impede escrita anônima
+- Segredos de serviço fora do app e fora do git
+- HTTPS no Supabase e, sempre que possível, nos streams
+- Logs sem chave `service_role`
 
-O PDF Free está pronto para uso quando uma pessoa no Android consegue:
+## 15. Identidade visual
 
-1. instalar e abrir o app **sem conta**;
-2. abrir um PDF **sem ver anúncio**;
-3. ler, buscar e continuar da última página;
-4. grifar, desenhar, escrever ou assinar;
-5. salvar e compartilhar;
-6. usar tudo isso **sem pagar**.
+Kit em `radio_rn_kit/`:
 
-Doação e contato podem existir, desde que o app continue inteiro sem eles.
+- Cores: azul `#0B3A5B`, laranja `#FF9F1C`, terracota `#C2401F`, areia `#FFF7EA`, noite `#0A1622`
+- Fonte Sora (OFL)
+- Ícones: play, pause, stop, previous, next, heart, radio, search, city, timer, volume, share, donate
+- Doação: Pix CNPJ `64.320.778/0001-60`, contato `sgapps@gmail.com`
 
-## 16. Decisões fechadas
+## 16. Critérios de pronto do MVP
 
-1. `applicationId`: `com.sgapps.pdf_free`.
-2. Nomes: **PDF Free** e **PDF Livre**, conforme o idioma.
-3. State management: Riverpod (`flutter_riverpod`).
-4. Pacote de PDF: `pdfrx`.
-5. O primeiro release inclui girar e excluir página.
+- Lista de rádios do RN vinda do Supabase, com cache
+- Abrir o app consulta a revisão e só baixa a lista se mudou
+- Favoritos persistem depois de fechar o app
+- Stream toca com tela bloqueada
+- Android Auto lista e toca rádios
+- CarPlay lista e toca rádios (após entitlement)
+- Versão web publicada em HTTPS, instalável como PWA, com lista, favoritos, player e cache
+- Sem anúncios e sem login
+- Incluir ou desativar uma rádio no banco reflete no app na abertura seguinte, sem update da loja
+
+## 17. Decisões em aberto
+
+Estas escolhas podem ser confirmadas na implementação, sem bloquear o plano:
+
+- `applicationId` final (`com.sgapps.radio_rn` proposto)
+- Lista inicial de emissoras e quem valida cada stream
+- Hospedagem das logos (Storage do Supabase ou URL da própria rádio)
+- Se a checagem de revisão também ocorre ao voltar do segundo plano
+- Hospedagem da PWA (Firebase Hosting, Cloudflare Pages ou equivalente)
+- Domínio público da versão web

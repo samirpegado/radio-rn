@@ -3,19 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../l10n/app_localizations.dart';
-
 const pixKey = '64320778000160';
-const pixKeyFormatted = '64.320.778/0001-60';
-const pixName = 'SG APPS DESENVOLVIMENTO DE SOFTWARE';
 const contactEmail = 'sgapps@gmail.com';
 
 class DonationScreen extends StatelessWidget {
   const DonationScreen({super.key});
-
-  // A App Store tende a recusar doacao fora da compra integrada (regra 3.1.1).
-  bool get _showPix =>
-      kIsWeb || defaultTargetPlatform != TargetPlatform.iOS;
 
   Future<void> _copy(BuildContext context, String text, String message) async {
     await Clipboard.setData(ClipboardData(text: text));
@@ -25,34 +17,33 @@ class DonationScreen extends StatelessWidget {
   }
 
   Future<void> _email(BuildContext context) async {
-    final t = AppLocalizations.of(context)!;
-    final uri = Uri.parse(
-        'mailto:$contactEmail?subject=${Uri.encodeComponent(t.emailSubject)}');
     var opened = false;
     try {
-      opened = await launchUrl(uri);
+      opened = await launchUrl(Uri.parse(
+          'mailto:$contactEmail?subject=Software%20sob%20medida'));
     } on PlatformException {
       opened = false;
     }
-    // Sem app de e-mail: copia o endereco.
     if (!opened && context.mounted) {
-      await _copy(context, contactEmail, t.emailCopied);
+      await _copy(context, contactEmail, 'E-mail copiado');
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
+    final text = Theme.of(context).textTheme;
+    // Oculto no iOS: risco de recusa pela regra 3.1.1 da App Store.
+    final showPix = kIsWeb || defaultTargetPlatform != TargetPlatform.iOS;
     return Scaffold(
-      appBar: AppBar(title: Text(t.donate)),
+      appBar: AppBar(title: const Text('Doação')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          if (_showPix) ...[
-            Text(t.donateTitle, style: theme.textTheme.headlineSmall),
+          if (showPix) ...[
+            Text('Apoie o Radio RN', style: text.headlineSmall),
             const SizedBox(height: 8),
-            Text(t.donateBody),
+            const Text('O Radio RN não tem anúncios. Se ele ajuda você, '
+                'doe o valor que quiser por Pix.'),
             const SizedBox(height: 16),
             Card(
               child: Padding(
@@ -60,32 +51,33 @@ class DonationScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(t.pixKeyLabel, style: theme.textTheme.labelLarge),
-                    const SizedBox(height: 4),
-                    const SelectableText(pixKeyFormatted,
+                    Text('Chave Pix (CNPJ)', style: text.labelLarge),
+                    const SelectableText('64.320.778/0001-60',
                         style: TextStyle(
-                            fontSize: 22, fontWeight: FontWeight.w800)),
-                    const Text(pixName),
+                            fontSize: 20, fontWeight: FontWeight.w800)),
+                    const Text('SG APPS DESENVOLVIMENTO DE SOFTWARE'),
                     const SizedBox(height: 16),
                     FilledButton(
-                      onPressed: () => _copy(context, pixKey, t.pixCopied),
-                      child: Text(t.copyPix),
+                      onPressed: () =>
+                          _copy(context, pixKey, 'Chave Pix copiada'),
+                      child: const Text('Copiar chave Pix'),
                     ),
                   ],
                 ),
               ),
             ),
             const SizedBox(height: 8),
-            Text(t.donateNote, style: theme.textTheme.bodySmall),
+            Text('A doação é voluntária e não libera nenhum recurso.',
+                style: text.bodySmall),
             const SizedBox(height: 32),
           ],
-          Text(t.customTitle, style: theme.textTheme.titleLarge),
+          Text('Precisa de um software sob medida?', style: text.titleLarge),
           const SizedBox(height: 8),
           const SelectableText(contactEmail),
           const SizedBox(height: 12),
           OutlinedButton(
             onPressed: () => _email(context),
-            child: Text(t.contactUs),
+            child: const Text('Entre em contato'),
           ),
         ],
       ),

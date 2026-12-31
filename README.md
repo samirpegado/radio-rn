@@ -1,77 +1,90 @@
-# PDF Free / PDF Livre
+# Radio RN
 
-Leitor e editor simples de PDF para Android. **100% grátis**, **sem anúncios** e **sem conta**.
+App Flutter para ouvir, ao vivo, as rádios do Rio Grande do Norte. Gratuito, sem anúncios e sem conta. Roda no celular, no carro e na web como PWA instalável.
 
-Abra, leia, marque. Sem anúncios.
+O catálogo (nome, cidade, frequência e URL do stream) vem do Supabase. Favoritos ficam só no aparelho ou no navegador. A reprodução usa o stream público da própria emissora, o mesmo tipo de transmissão que os sites das rádios já oferecem no navegador.
 
-Em português o app se chama **PDF Livre**. Em inglês, **PDF Free**.
+## Estado atual
 
-## Por que existe
-
-A Play Store tem muitos leitores de PDF que pedem login, cobram assinatura ou enchem a tela de propaganda. Este projeto faz o essencial no aparelho: abrir o arquivo, ler, marcar e salvar.
+O app já abre com o tema do kit, lista o catálogo do Supabase, busca, filtra por cidade, guarda favoritos e toca o stream. A especificação está em [`PROJECT.md`](PROJECT.md). O plano está em [`PLAN.md`](PLAN.md). Android Auto e CarPlay ainda não foram ligados.
 
 ## O que o app faz
 
-- Abrir PDF pelo seletor de arquivos ou por “Abrir com”
-- Ler com zoom, rolagem e última página lembrada
-- Listar recentes, buscar e favoritar
-- Grifar, sublinhar, desenhar, escrever e assinar
-- Girar e excluir página
-- Salvar, compartilhar e imprimir
-- Trocar idioma entre português (BR) e inglês
-- Receber doação voluntária via Pix, sem liberar nenhum recurso
-
-Doação e contato comercial existem para apoiar o projeto. O app continua inteiro sem eles.
-
-## O que fica de fora
-
-- Anúncios, login, assinatura e compra in-app
-- Envio de PDFs para servidor
-- OCR, conversão de formatos e suíte de escritório
-- iOS, web e desktop neste momento
+- Lista as rádios do RN com busca e filtro por cidade
+- Toca o stream ao vivo, com mini player, timer de sono e controles
+- No celular, usa `audio_service` para segundo plano e notificação
+- Guarda favoritos localmente
+- Consulta o Supabase ao abrir: baixa a lista de novo só se a revisão do catálogo mudou
+- Funciona com o cache local quando não há rede
+- Oferece a versão web como PWA: instalável, com cache do app e o mesmo catálogo
+- Oferece doação voluntária via Pix (Android e web) e contato por e-mail
 
 ## Stack
 
-| Item | Valor |
+| Camada | Tecnologia |
 | --- | --- |
-| App | Flutter / Dart |
-| Plataforma | Android |
-| `applicationId` | `com.sgapps.pdf_free` |
-| Estado | Riverpod (`flutter_riverpod`) |
-| PDF | `pdfrx` |
-| Idiomas | `pt-BR` e `en` |
+| App | Flutter / Dart (Android, iOS e web) |
+| Áudio | `just_audio` + `audio_service` + `audio_session` no celular; áudio HTML5 na web |
+| Web | PWA: `manifest.json`, `web/sw.js`, ícones do kit |
+| Carro | Android Auto via `audio_service`; CarPlay via `flutter_carplay` (ainda não integrado) |
+| Backend | Supabase (Postgres + API REST, leitura anônima) |
+| Cache e favoritos | `shared_preferences` |
+| Identidade | kit em `radio_rn_kit/` (tema, fontes Sora, ícones, splash) |
 
-A especificação completa está em [`PROJECT.md`](PROJECT.md). O kit visual está em [`LEIA-ME.md`](LEIA-ME.md) e nos mockups de [`claude_design/`](claude_design/).
+## Pré-requisitos
 
-## Como rodar
+- Flutter stable (SDK Dart `^3.14.4`)
+- Xcode (iOS / CarPlay) e Android Studio (Android / Android Auto)
+- Chrome ou outro navegador para a versão web / PWA
+- Projeto Supabase com o schema descrito em `PROJECT.md`
 
-Requisitos: Flutter stable 3.50 ou superior, Dart 3.14 ou superior, Android SDK.
+## Configuração
+
+1. Copie `dart_defines.example.json` para `dart_defines.json` e preencha a URL e a chave pública do Supabase. Esse arquivo não entra no git.
+2. O schema já está no Supabase: `radio_stations`, `radio_catalog_meta` e a função `radio_get_catalog_revision`. SQL de referência em [`supabase/schema.sql`](supabase/schema.sql).
+3. Cadastre as rádios no painel do Supabase: nome, cidade, frequência, site e URL HTTPS do stream.
 
 ```bash
 flutter pub get
-flutter run
+dart run flutter_launcher_icons
+flutter run --dart-define-from-file=dart_defines.json
+flutter run -d chrome --dart-define-from-file=dart_defines.json
+flutter build web --pwa-strategy=none --dart-define-from-file=dart_defines.json
 ```
 
-Para gerar o AAB de publicação, `android/key.properties` precisa apontar para o keystore de upload. Esse arquivo e o `.jks` ficam fora do Git.
+O favicon da web fica em `web/favicon.ico` e `web/favicon.png`. Os ícones de launcher do Android e do iOS saem de `assets/launcher/app_icon.png`.
 
-## Estrutura
+A PWA só fica instalável depois do build de produção, servido em HTTPS. O `--pwa-strategy=none` evita o service worker antigo do Flutter, que hoje só se desregistra.
 
-```
-lib/              código do app
-assets/           marca, ícones, fontes e launcher
-android/          projeto nativo Android
-claude_design/    mockups das telas
-PROJECT.md        especificação do produto
-LEIA-ME.md        kit de identidade
-```
+## Sincronização do catálogo
 
-## Privacidade
+Ao abrir o app:
 
-Os PDFs ficam no aparelho. O app não pede conta e não usa SDK de anúncios. Compartilhar ou imprimir só acontece quando a pessoa inicia essa ação.
+1. A lista em cache aparece na hora, se existir.
+2. O app chama a API de revisão (`radio_get_catalog_revision`).
+3. Se a revisão remota for igual à gravada no aparelho, nada mais é baixado.
+4. Se for diferente, o app busca a lista completa, atualiza o cache e grava a nova revisão.
 
-A política completa está em [`PRIVACY.md`](PRIVACY.md).
+A única comunicação com o backend é essa leitura do catálogo. Favoritos, volume e timer de sono ficam no aparelho.
 
-## Contato
+## Carro
 
-SG APPS DESENVOLVIMENTO DE SOFTWARE  
-`sgapps@gmail.com`
+Android Auto e CarPlay mostram templates nativos do sistema, não a UI Flutter do celular. Essa integração ainda está nas fases 5 e 6 do plano. O CarPlay exige o entitlement `com.apple.developer.carplay-audio`, pedido à Apple com antecedência.
+
+## Web (PWA)
+
+A versão web usa o mesmo catálogo, cache e favoritos. Depois do `flutter build web`, o site precisa de HTTPS para o navegador oferecer a instalação. Streams só em HTTP ou sem CORS podem falhar no navegador mesmo quando tocam no app nativo.
+
+## Publicação
+
+- Nome: **Radio RN**
+- Android: `com.sgapps.radio_rn`
+- iOS: `com.sgapps.radioRn`
+- Sem SDK de anúncios, sem login, sem compra in-app
+- Doação Pix oculta no iOS (regra 3.1.1 da App Store), como no kit
+
+## Documentos
+
+- [`PROJECT.md`](PROJECT.md) — produto, regras, dados e arquitetura
+- [`PLAN.md`](PLAN.md) — fases de implementação
+- [`radio_rn_kit/LEIA-ME.md`](radio_rn_kit/LEIA-ME.md) — integração da identidade visual

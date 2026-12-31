@@ -1,30 +1,28 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'l10n/app_localizations.dart';
-import 'locale_controller.dart';
-import 'theme/pdf_free_theme.dart';
+import 'audio/radio_player.dart';
+import 'data/catalog_repository.dart';
+import 'features/stations/home_screen.dart';
+import 'theme/radio_rn_theme.dart';
 
-class PdfFreeApp extends StatelessWidget {
-  const PdfFreeApp({super.key, required this.home});
-  final Widget home;
+class RadioRnApp extends StatelessWidget {
+  const RadioRnApp({
+    super.key,
+    required this.catalog,
+    required this.player,
+  });
+
+  final CatalogRepository catalog;
+  final RadioPlayer player;
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<Locale?>(
-      valueListenable: LocaleController.instance,
-      builder: (context, locale, _) => MaterialApp(
-        onGenerateTitle: (context) => AppLocalizations.of(context)!.appName,
-        theme: pdfFreeTheme(pdfFreeLight),
-        darkTheme: pdfFreeTheme(pdfFreeDark),
-        locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: const [Locale('pt', 'BR'), Locale('pt'), Locale('en')],
-        localeResolutionCallback: (device, supported) =>
-            device?.languageCode == 'pt'
-                ? const Locale('pt', 'BR')
-                : const Locale('en'),
-        home: home,
-      ),
+    return MaterialApp(
+      title: 'Radio RN',
+      debugShowCheckedModeBanner: false,
+      theme: radioRnTheme(radioRnLight),
+      darkTheme: radioRnTheme(radioRnDark),
+      home: HomeScreen(catalog: catalog, player: player),
     );
   }
 }

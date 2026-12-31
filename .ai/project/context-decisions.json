@@ -1,18 +1,19 @@
 {
   "version": 1,
   "environment": {
-    "example_file": "not-required"
+    "example_file": "dart_defines.example.json"
   },
   "flutter": {
-    "state_management": "riverpod"
+    "state_management": "changenotifier"
   },
   "product": {
-    "application_id": "com.sgapps.pdf_free",
+    "application_id": "com.sgapps.radio_rn",
+    "ios_bundle_id": "com.sgapps.radioRn",
     "names": {
-      "en": "PDF Free",
-      "pt-BR": "PDF Livre"
+      "en": "Radio RN",
+      "pt-BR": "Radio RN"
     },
-    "pdf_package": "pdfrx",
-    "first_release_page_rotate_delete": true
+    "backend": "supabase",
+    "table_prefix": "radio_"
   }
 }

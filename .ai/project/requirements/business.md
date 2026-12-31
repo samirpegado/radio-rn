@@ -2,18 +2,18 @@
 
 ## Goals
 
-- Oferecer um leitor/editor simples de PDF para Android, 100% grátis.
-- Permitir abrir, ler, marcar, salvar e compartilhar PDF sem conta e sem anúncios.
+- Oferecer um app simples para ouvir as rádios do RN, 100% grátis e sem anúncios.
+- Permitir lista, busca, favoritos locais e reprodução ao vivo no celular, no carro e na web.
 - Manter doação via Pix como apoio voluntário, sem desbloquear recursos.
 
 ## Success metrics
 
-- Usuário conclui o fluxo abrir → ler → marcar → salvar sem login e sem propaganda.
-- Todos os recursos do app permanecem disponíveis sem pagamento.
+- Ouvinte abre o app, escolhe uma rádio e escuta o stream sem login e sem propaganda.
+- Incluir ou desativar uma rádio no banco reflete no app na abertura seguinte.
 
 ## Constraints
 
 - Sem ads, sem conta obrigatória e sem paywall.
-- Android como plataforma alvo atual.
-- PDFs permanecem no aparelho, salvo compartilhamento ou impressão iniciados pelo usuário.
+- Favoritos só no aparelho.
+- A única conversa com o servidor é ler o catálogo.
 - Detalhes em `PROJECT.md`.
