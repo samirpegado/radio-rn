@@ -25,7 +25,7 @@ Describe the real structural organization of the repository and the architectura
 
 ## Manual notes
 
-- `lib/`: lista, player, favoritos, doação, cache do catálogo e tema do kit.
+- `lib/`: lista, player, favoritos, doação, cache do catálogo, tema do kit e `environment.dart` com a URL e a chave pública do Supabase.
 - `assets/`: marca, ícones, fontes Sora e arte de launcher/splash.
 - `radio_rn_kit/`: kit original de identidade.
 - `supabase/`: schema e seed do catálogo.

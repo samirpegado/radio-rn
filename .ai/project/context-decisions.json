@@ -1,7 +1,7 @@
 {
   "version": 1,
   "environment": {
-    "example_file": "dart_defines.example.json"
+    "file": "lib/environment.dart"
   },
   "flutter": {
     "state_management": "changenotifier"

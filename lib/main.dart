@@ -36,7 +36,7 @@ Future<void> main() async {
   } else if (catalog.stations.isEmpty) {
     catalog.loading = false;
     catalog.error =
-        'Configure SUPABASE_URL e SUPABASE_ANON_KEY para baixar o catálogo.';
+        'Configure a URL e a chave pública do Supabase em environment.dart.';
   }
 
   runApp(RadioRnApp(catalog: catalog, player: player));

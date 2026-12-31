@@ -23,7 +23,7 @@ Use this file as a lightweight ADR log.
 - **Status**: accepted
 - **Context**: O app só lê revisão e lista. Não há auth nem realtime.
 - **Decision**: Chamar o REST do Supabase com `http`.
-- **Consequences**: Cliente menor. A chave pública vai em `--dart-define`.
+- **Consequences**: Cliente menor. A chave pública vai em `lib/environment.dart`.
 
 ### ADR-0003 - Identidade e prefixo radio_
 

@@ -40,16 +40,16 @@ O app já abre com o tema do kit, lista o catálogo do Supabase, busca, filtra p
 
 ## Configuração
 
-1. Copie `dart_defines.example.json` para `dart_defines.json` e preencha a URL e a chave pública do Supabase. Esse arquivo não entra no git.
+1. A URL e a chave pública do Supabase ficam em [`lib/environment.dart`](lib/environment.dart). São chaves de cliente, com leitura anônima no RLS.
 2. O schema já está no Supabase: `radio_stations`, `radio_catalog_meta` e a função `radio_get_catalog_revision`. SQL de referência em [`supabase/schema.sql`](supabase/schema.sql).
 3. Cadastre as rádios no painel do Supabase: nome, cidade, frequência, site e URL HTTPS do stream.
 
 ```bash
 flutter pub get
 dart run flutter_launcher_icons
-flutter run --dart-define-from-file=dart_defines.json
-flutter run -d chrome --dart-define-from-file=dart_defines.json
-flutter build web --pwa-strategy=none --dart-define-from-file=dart_defines.json
+flutter run
+flutter run -d chrome
+flutter build web --pwa-strategy=none
 ```
 
 O favicon da web fica em `web/favicon.ico` e `web/favicon.png`. Os ícones de launcher do Android e do iOS saem de `assets/launcher/app_icon.png`.

@@ -1,6 +1,8 @@
+import 'environment.dart';
+
 class AppConfig {
-  static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-  static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+  static const supabaseUrl = Environment.supabaseUrl;
+  static const supabaseAnonKey = Environment.supabaseAnonKey;
 
   static bool get hasSupabase =>
       supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;

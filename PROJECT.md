@@ -215,7 +215,7 @@ O cliente usa a chave `anon`. RLS:
 - `anon` não pode inserir, atualizar nem apagar
 - escrita só pelo painel / service role
 
-A chave `anon` pode ir no app (é pública por desenho do Supabase). A `service_role` nunca entra no aplicativo.
+A chave `anon` / publishable pode ir no app, em `lib/environment.dart` (é pública por desenho do Supabase). A `service_role` nunca entra no aplicativo.
 
 ### 8.4 Manutenção
 

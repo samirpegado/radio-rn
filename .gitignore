@@ -47,7 +47,7 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# Local public client config (anon / publishable). Never commit service_role.
+# Local leftovers. Public Supabase client keys live in lib/environment.dart.
 /dart_defines.json
 .env
 .env.*

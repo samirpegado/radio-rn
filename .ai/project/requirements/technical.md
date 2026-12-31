@@ -17,5 +17,5 @@
 ## Environments
 
 - Desenvolvimento local com Flutter stable, Chrome, Android e iOS.
-- Chaves públicas em `dart_defines.json` (não versionado).
+- Chaves públicas do Supabase em `lib/environment.dart`.
 - Publicação com `applicationId` `com.sgapps.radio_rn`.
