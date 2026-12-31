@@ -27,6 +27,7 @@ Resumo inferido automaticamente a partir do repositório:
 - Abrir o app, ver a lista em cache e sincronizar o catálogo só se a revisão mudou
 - Buscar, filtrar por cidade, favoritar e tocar uma rádio
 - Ouvir ao vivo com mini player, timer de sono e controles de reprodução
+- No Android Auto, escolher Favoritos, Cidades ou Todas e controlar o play
 - Doar via Pix sem desbloquear nada
 
 ## Out of scope
@@ -34,4 +35,5 @@ Resumo inferido automaticamente a partir do repositório:
 - Anúncios, conta de usuário, assinatura e compra in-app
 - Sincronizar favoritos na nuvem
 - App desktop nativo
-- Android Auto e CarPlay na PWA
+- CarPlay e publicação na App Store
+- Android Auto na PWA

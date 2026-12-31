@@ -25,10 +25,11 @@ Describe the real structural organization of the repository and the architectura
 
 ## Manual notes
 
-- `lib/`: lista, player, favoritos, doação, cache do catálogo, tema do kit e `environment.dart` com a URL e a chave pública do Supabase.
+- `lib/`: lista, player, favoritos, doação, cache do catálogo, árvore do Android Auto, tema do kit e `environment.dart` com a URL e a chave pública do Supabase.
 - `assets/`: marca, ícones, fontes Sora e arte de launcher/splash.
 - `radio_rn_kit/`: kit original de identidade.
 - `supabase/`: schema e seed do catálogo.
-- `web/`: PWA (`manifest.json`, `sw.js`, ícones).
+- `ios/`: pasta gerada pelo Flutter; fora da publicação.
+- `web/`: PWA (`manifest.json`, `sw.js`, ícones, `privacy.html`).
 - `PROJECT.md`: especificação do produto.
 - `PLAN.md`: fases de implementação.

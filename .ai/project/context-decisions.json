@@ -8,7 +8,10 @@
   },
   "product": {
     "application_id": "com.sgapps.radio_rn",
-    "ios_bundle_id": "com.sgapps.radioRn",
+    "publish_ios": false,
+    "carplay": false,
+    "pwa_hosting": "github_pages",
+    "pwa_url": "https://samirpegado.github.io/radio-rn/",
     "names": {
       "en": "Radio RN",
       "pt-BR": "Radio RN"

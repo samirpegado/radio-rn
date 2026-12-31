@@ -3,7 +3,7 @@
 ## Goals
 
 - Oferecer um app simples para ouvir as rádios do RN, 100% grátis e sem anúncios.
-- Permitir lista, busca, favoritos locais e reprodução ao vivo no celular, no carro e na web.
+- Permitir lista, busca, favoritos locais e reprodução ao vivo no Android, no Android Auto e na web.
 - Manter doação via Pix como apoio voluntário, sem desbloquear recursos.
 
 ## Success metrics

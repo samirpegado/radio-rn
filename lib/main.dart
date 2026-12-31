@@ -21,11 +21,20 @@ Future<void> main() async {
     player = RadioPlayer();
   } else {
     player = await AudioService.init(
-      builder: RadioPlayer.new,
+      builder: () => RadioPlayer(catalog: catalog),
       config: const AudioServiceConfig(
         androidNotificationChannelId: 'com.sgapps.radio_rn.audio',
         androidNotificationChannelName: 'Radio RN',
         androidNotificationOngoing: true,
+        artDownscaleWidth: 256,
+        artDownscaleHeight: 256,
+        androidBrowsableRootExtras: {
+          AndroidContentStyle.supportedKey: true,
+          AndroidContentStyle.browsableHintKey:
+              AndroidContentStyle.listItemHintValue,
+          AndroidContentStyle.playableHintKey:
+              AndroidContentStyle.listItemHintValue,
+        },
       ),
     );
   }

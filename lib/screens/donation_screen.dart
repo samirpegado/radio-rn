@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'privacy_screen.dart';
+
 const pixKey = '64320778000160';
 const contactEmail = 'sgapps@gmail.com';
 
@@ -78,6 +80,17 @@ class DonationScreen extends StatelessWidget {
           OutlinedButton(
             onPressed: () => _email(context),
             child: const Text('Entre em contato'),
+          ),
+          const SizedBox(height: 24),
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const PrivacyScreen(),
+                ),
+              );
+            },
+            child: const Text('Política de privacidade'),
           ),
         ],
       ),

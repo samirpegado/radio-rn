@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:radio_rn/app.dart';
 import 'package:radio_rn/audio/radio_player.dart';
 import 'package:radio_rn/data/catalog_api.dart';
@@ -42,5 +43,38 @@ void main() {
 
     expect(find.text('Rádio Marinha'), findsOneWidget);
     expect(find.text('Natal · 100.1 FM'), findsOneWidget);
+  });
+
+  testWidgets('em tela larga mostra lista e player lado a lado', (tester) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final catalog = CatalogRepository(api: _FakeApi());
+    await catalog.sync();
+    final player = RadioPlayer();
+
+    await tester.pumpWidget(RadioRnApp(catalog: catalog, player: player));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rádio Marinha'), findsOneWidget);
+    expect(find.text('Ao vivo'), findsOneWidget);
+    expect(find.text('Escolha uma rádio para ouvir ao vivo.'), findsOneWidget);
+  });
+
+  testWidgets('abre a política de privacidade', (tester) async {
+    final catalog = CatalogRepository(api: _FakeApi());
+    await catalog.sync();
+    final player = RadioPlayer();
+
+    await tester.pumpWidget(RadioRnApp(catalog: catalog, player: player));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Privacidade'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Política de privacidade'), findsOneWidget);
+    expect(find.textContaining('sem anúncios e sem conta'), findsOneWidget);
   });
 }

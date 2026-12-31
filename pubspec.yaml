@@ -1,7 +1,7 @@
 name: radio_rn
 description: "Rádios do Rio Grande do Norte, ao vivo, sem anúncios."
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.1.1+2
 
 environment:
   sdk: ^3.14.4
@@ -15,6 +15,7 @@ dependencies:
   flutter_svg: ^2.2.3
   http: ^1.6.0
   just_audio: ^0.10.5
+  rxdart: ^0.28.0
   share_plus: ^12.0.1
   shared_preferences: ^2.5.4
   url_launcher: ^6.3.2

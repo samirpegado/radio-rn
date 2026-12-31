@@ -11,8 +11,8 @@ O produto é **100% gratuito e sem anúncios**. Não há login, assinatura nem c
 ## 2. Público e problema
 
 - **Quem usa:** ouvintes no RN (e quem acompanha rádios do estado) que querem um app simples, sem propaganda, para ouvir no dia a dia, no carro e no navegador.
-- **Problema:** apps de rádio costumam ter anúncios, cadastro ou catálogo genérico demais. Os sites das emissoras funcionam no navegador, mas não oferecem favoritos locais, segundo plano estável, instalação como app nem Android Auto / CarPlay de forma unificada.
-- **Proposta:** um catálogo só do RN, fácil de manter, player estável, PWA instalável e integração com o carro.
+- **Problema:** apps de rádio costumam ter anúncios, cadastro ou catálogo genérico demais. Os sites das emissoras funcionam no navegador, mas não oferecem favoritos locais, segundo plano estável, instalação como app nem Android Auto de forma unificada.
+- **Proposta:** um catálogo só do RN, fácil de manter, player estável, PWA instalável e integração com o Android Auto.
 
 ## 3. Princípios
 
@@ -23,7 +23,7 @@ O produto é **100% gratuito e sem anúncios**. Não há login, assinatura nem c
 5. Cache local: o app abre e toca mesmo sem rede, se já houver lista gravada.
 6. Ao abrir, pergunta só se o catálogo mudou; baixa a lista completa apenas quando a revisão for diferente.
 7. Incluir e remover rádio é operação no banco, sem publicar nova versão do app.
-8. No carro, a interface segue os templates do Android Auto e do CarPlay.
+8. No carro Android, a interface segue os templates do Android Auto.
 9. A versão web é um PWA: instalável, com ícone próprio, cache do app e funcionamento offline do catálogo já baixado.
 
 ## 4. Escopo do MVP
@@ -42,7 +42,7 @@ O produto é **100% gratuito e sem anúncios**. Não há login, assinatura nem c
 - Temas claro e escuro do kit
 - Tela de doação do kit
 - Sincronização do catálogo com revisão + cache
-- Android Auto e CarPlay: navegar favoritos / cidades / lista e controlar o play
+- Android Auto: navegar favoritos / cidades / lista e controlar o play
 - Versão web como PWA: lista, busca, cidades, favoritos, player, doação, instalação na tela inicial e cache do app
 
 ### Fora do MVP
@@ -54,7 +54,9 @@ O produto é **100% gratuito e sem anúncios**. Não há login, assinatura nem c
 - Podcasts e programas sob demanda
 - Now playing editorial (nome da música) como dependência do backend — se o stream enviar metadado ICY, o player pode exibir; o catálogo não precisa disso
 - App desktop nativo
-- Android Auto e CarPlay na versão web
+- Publicação na App Store e qualquer build iOS para loja
+- CarPlay
+- Android Auto na versão web
 - Proxy ou retransmissão própria do áudio (o aparelho ou o navegador conecta no stream da emissora)
 
 ## 5. Experiência no celular
@@ -88,11 +90,11 @@ O produto é **100% gratuito e sem anúncios**. Não há login, assinatura nem c
 
 ### Doação
 
-Reutilizar `DonationScreen` do kit. Pix visível no Android e oculto no iOS. A doação não altera o app.
+Reutilizar `DonationScreen` do kit. Pix visível no Android e na web. A doação não altera o app.
 
 ## 6. Experiência no carro
 
-Android Auto e CarPlay **não** exibem a UI Flutter. O sistema desenha listas e a tela Now Playing. O app entrega dados e comandos.
+O Android Auto **não** exibe a UI Flutter. O sistema desenha listas e a tela Now Playing. O app entrega dados e comandos.
 
 Árvore rasa, adequada para dirigir:
 
@@ -108,7 +110,7 @@ Regras:
 - Play, pause, próxima e anterior no volante / tela do carro
 - Sem busca por texto no carro no MVP
 
-O mesmo `AudioHandler` atende celular, notificação, Android Auto e CarPlay. Na web, o player usa o áudio do navegador; os templates de carro ficam só nos apps nativos.
+O mesmo `AudioHandler` atende celular, notificação e Android Auto. Na web, o player usa o áudio do navegador; os templates de carro ficam só no app Android.
 
 ## 6.1 Experiência na web (PWA)
 
@@ -128,10 +130,10 @@ Requisitos:
 Limites aceitos no MVP web:
 
 - Segundo plano e tela bloqueada dependem do navegador; não há garantia igual à do app nativo
-- Sem Android Auto e sem CarPlay
+- Sem Android Auto
 - Sem notificação nativa de mídia equivalente à do celular
 
-A hospedagem da PWA (Firebase Hosting, Cloudflare Pages, GitHub Pages ou equivalente) fica para a implementação; o build é `flutter build web`.
+A PWA fica no GitHub Pages, em `https://samirpegado.github.io/radio-rn/`. O build é `flutter build web --base-href /radio-rn/ --pwa-strategy=none`. A política de privacidade pública fica em `/privacy.html`.
 
 ## 7. Catálogo e origem dos streams
 
@@ -261,9 +263,8 @@ Estado (lista, favoritos, player)
         ├── FavoritesController → shared_preferences
         └── RadioAudioHandler  → just_audio
                  │
-                 ├── notificação / tela bloqueada (Android / iOS)
+                 ├── notificação / tela bloqueada (Android)
                  ├── Android Auto (MediaBrowser)
-                 ├── CarPlay (templates + Now Playing)
                  └── Web PWA (áudio do navegador + service worker)
 ```
 
@@ -280,7 +281,7 @@ lib/
     favorites/
     donation/            # kit
     sleep_timer/
-    car/                 # árvore Android Auto / CarPlay
+    car/                 # árvore Android Auto
   data/
     catalog_repository.dart
     catalog_cache.dart
@@ -296,7 +297,7 @@ Identificadores propostos:
 
 - Nome: Radio RN
 - Android: `com.sgapps.radio_rn`
-- iOS: `com.sgapps.radioRn`
+- Publicação: Android e PWA. Sem App Store.
 
 ## 11. Pacotes previstos
 
@@ -310,18 +311,15 @@ Identificadores propostos:
 | `flutter_svg` | Ícones do kit |
 | `url_launcher` | E-mail e site da rádio |
 | `share_plus` | Compartilhar |
-| `flutter_carplay` | Templates CarPlay (e ponte com o handler) |
 | `flutter_launcher_icons` / `flutter_native_splash` | Kit |
 
-Versões de referência no momento desta especificação: `just_audio` 0.10.6, `audio_service` 0.18.19, `supabase_flutter` 2.18.6, `flutter_carplay` 1.7.1. Na implementação, usar a estável atual de cada pacote.
+Versões de referência no momento desta especificação: `just_audio` 0.10.6, `audio_service` 0.18.19, `supabase_flutter` 2.18.6. Na implementação, usar a estável atual de cada pacote.
 
 ## 12. Permissões e plataforma
 
 **Android:** `INTERNET`, `WAKE_LOCK`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`. Activity do `audio_service`. Meta-data de Android Auto (`automotive_app_desc` com uso `media`). Queries `mailto` para o contato do kit.
 
-**iOS:** `UIBackgroundModes` = `audio`. Entitlement CarPlay de áudio. ATS: streams HTTPS.
-
-**Web / PWA:** HTTPS, `manifest.json`, service worker gerado no `flutter build web`, ícones e `theme-color` do kit. O navegador precisa alcançar o Supabase e o stream da rádio.
+**Web / PWA:** HTTPS, `manifest.json`, service worker próprio (`web/sw.js`), ícones e `theme-color` do kit. O navegador precisa alcançar o Supabase e o stream da rádio.
 
 **Rede:** o aparelho ou o navegador baixa o catálogo no Supabase e o áudio no servidor da rádio. Sem intermediário de mídia nosso.
 
@@ -340,6 +338,7 @@ Versões de referência no momento desta especificação: `just_audio` 0.10.6, `
 
 - Sem conta e sem dado pessoal no servidor
 - Favoritos não saem do aparelho
+- Política de privacidade em `PRIVACY.md`, no app e em `web/privacy.html`
 - RLS impede escrita anônima
 - Segredos de serviço fora do app e fora do git
 - HTTPS no Supabase e, sempre que possível, nos streams
@@ -361,7 +360,6 @@ Kit em `radio_rn_kit/`:
 - Favoritos persistem depois de fechar o app
 - Stream toca com tela bloqueada
 - Android Auto lista e toca rádios
-- CarPlay lista e toca rádios (após entitlement)
 - Versão web publicada em HTTPS, instalável como PWA, com lista, favoritos, player e cache
 - Sem anúncios e sem login
 - Incluir ou desativar uma rádio no banco reflete no app na abertura seguinte, sem update da loja
@@ -374,5 +372,4 @@ Estas escolhas podem ser confirmadas na implementação, sem bloquear o plano:
 - Lista inicial de emissoras e quem valida cada stream
 - Hospedagem das logos (Storage do Supabase ou URL da própria rádio)
 - Se a checagem de revisão também ocorre ao voltar do segundo plano
-- Hospedagem da PWA (Firebase Hosting, Cloudflare Pages ou equivalente)
-- Domínio público da versão web
+- Domínio próprio da versão web, se um dia sair do GitHub Pages

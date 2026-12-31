@@ -1,8 +1,9 @@
-const CACHE_NAME = 'radio-rn-shell-v1';
+const CACHE_NAME = 'radio-rn-shell-v2';
 
 const PRECACHE = [
   './',
   './index.html',
+  './privacy.html',
   './manifest.json',
   './favicon.png',
   './icons/Icon-180.png',

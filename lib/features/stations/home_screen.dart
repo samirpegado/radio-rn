@@ -6,12 +6,16 @@ import '../../data/catalog_repository.dart';
 import '../../data/models/station.dart';
 import '../../favorites_controller.dart';
 import '../../screens/donation_screen.dart';
+import '../../screens/privacy_screen.dart';
 import '../../theme/radio_rn_icons.dart';
 import '../../widgets/rn_icon.dart';
 import '../../widgets/station_logo.dart';
 import '../player/mini_player.dart';
+import '../player/player_screen.dart';
 
 enum _CatalogFilter { all, favorites, city }
+
+const _wideLayoutMinWidth = 900.0;
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -104,6 +108,64 @@ class _HomeScreenState extends State<HomeScreen> {
       ]),
       builder: (context, _) {
         final stations = _visibleStations();
+        final wide = MediaQuery.sizeOf(context).width >= _wideLayoutMinWidth;
+        final catalogPane = Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: TextField(
+                controller: _search,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  hintText: 'Buscar rádio',
+                  prefixIcon: const Padding(
+                    padding: EdgeInsets.all(12),
+                    child: RnIcon(RadioRnIcons.search),
+                  ),
+                  filled: true,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Wrap(
+                spacing: 8,
+                children: [
+                  FilterChip(
+                    label: const Text('Todas'),
+                    selected: _filter == _CatalogFilter.all,
+                    onSelected: (_) => setState(() {
+                      _filter = _CatalogFilter.all;
+                      _city = null;
+                    }),
+                  ),
+                  FilterChip(
+                    avatar: const RnIcon(RadioRnIcons.heart, size: 18),
+                    label: const Text('Favoritos'),
+                    selected: _filter == _CatalogFilter.favorites,
+                    onSelected: (_) => setState(() {
+                      _filter = _CatalogFilter.favorites;
+                      _city = null;
+                    }),
+                  ),
+                  FilterChip(
+                    avatar: const RnIcon(RadioRnIcons.city, size: 18),
+                    label: Text(_city ?? 'Cidades'),
+                    selected: _filter == _CatalogFilter.city,
+                    onSelected: (_) => _pickCity(),
+                  ),
+                ],
+              ),
+            ),
+            if (widget.catalog.syncing) const LinearProgressIndicator(minHeight: 2),
+            Expanded(child: _buildBody(stations)),
+            if (!wide) MiniPlayer(player: widget.player),
+          ],
+        );
         return Scaffold(
           appBar: AppBar(
             titleSpacing: 16,
@@ -117,6 +179,17 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             actions: [
               IconButton(
+                tooltip: 'Privacidade',
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const PrivacyScreen(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.privacy_tip_outlined),
+              ),
+              IconButton(
                 tooltip: 'Doação',
                 onPressed: () {
                   Navigator.of(context).push(
@@ -129,63 +202,35 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          body: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                child: TextField(
-                  controller: _search,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    hintText: 'Buscar rádio',
-                    prefixIcon: const Padding(
-                      padding: EdgeInsets.all(12),
-                      child: RnIcon(RadioRnIcons.search),
-                    ),
-                    filled: true,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Wrap(
-                  spacing: 8,
+          body: wide
+              ? Row(
                   children: [
-                    FilterChip(
-                      label: const Text('Todas'),
-                      selected: _filter == _CatalogFilter.all,
-                      onSelected: (_) => setState(() {
-                        _filter = _CatalogFilter.all;
-                        _city = null;
-                      }),
-                    ),
-                    FilterChip(
-                      avatar: const RnIcon(RadioRnIcons.heart, size: 18),
-                      label: const Text('Favoritos'),
-                      selected: _filter == _CatalogFilter.favorites,
-                      onSelected: (_) => setState(() {
-                        _filter = _CatalogFilter.favorites;
-                        _city = null;
-                      }),
-                    ),
-                    FilterChip(
-                      avatar: const RnIcon(RadioRnIcons.city, size: 18),
-                      label: Text(_city ?? 'Cidades'),
-                      selected: _filter == _CatalogFilter.city,
-                      onSelected: (_) => _pickCity(),
+                    Expanded(flex: 5, child: catalogPane),
+                    const VerticalDivider(width: 1),
+                    Expanded(
+                      flex: 4,
+                      child: Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+                            child: Row(
+                              children: [
+                                Text(
+                                  'Ao vivo',
+                                  style: Theme.of(context).textTheme.titleMedium,
+                                ),
+                                const Spacer(),
+                                PlayerActions(player: widget.player),
+                              ],
+                            ),
+                          ),
+                          Expanded(child: PlayerPanel(player: widget.player)),
+                        ],
+                      ),
                     ),
                   ],
-                ),
-              ),
-              if (widget.catalog.syncing) const LinearProgressIndicator(minHeight: 2),
-              Expanded(child: _buildBody(stations)),
-              MiniPlayer(player: widget.player),
-            ],
-          ),
+                )
+              : catalogPane,
         );
       },
     );

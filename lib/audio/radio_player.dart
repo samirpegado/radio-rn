@@ -4,12 +4,19 @@ import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:rxdart/rxdart.dart';
 
+import '../data/catalog_repository.dart';
 import '../data/models/station.dart';
+import '../favorites_controller.dart';
+import 'car_browse_tree.dart';
 import 'live_audio.dart';
 
 class RadioPlayer extends BaseAudioHandler with ChangeNotifier {
-  RadioPlayer() {
+  RadioPlayer({
+    this.catalog,
+    FavoritesController? favorites,
+  }) : favorites = favorites ?? FavoritesController.instance {
     _player.playbackEventStream.listen((_) => _broadcastState());
     _player.processingStateStream.listen((_) => _broadcastState());
     _player.icyMetadataStream.listen((metadata) {
@@ -18,11 +25,19 @@ class RadioPlayer extends BaseAudioHandler with ChangeNotifier {
       _broadcastState();
       notifyListeners();
     });
+    catalog?.addListener(_notifyBrowseChanged);
+    this.favorites.addListener(_notifyBrowseChanged);
   }
 
+  final CatalogRepository? catalog;
+  final FavoritesController favorites;
+  final CarBrowseTree _browseTree = CarBrowseTree();
+  final BehaviorSubject<Map<String, dynamic>> _browseChanged =
+      BehaviorSubject.seeded(const {});
   final AudioPlayer _player = AudioPlayer();
   final LiveAudio _webAudio = LiveAudio();
   List<Station> stationQueue = const [];
+  List<Station> _browseQueue = const [];
   Station? current;
   String? icyTitle;
   String? error;
@@ -168,13 +183,77 @@ class RadioPlayer extends BaseAudioHandler with ChangeNotifier {
     notifyListeners();
   }
 
-  MediaItem _mediaItemFor(Station station) {
-    return MediaItem(
-      id: station.id,
-      title: icyTitle ?? station.name,
-      artist: station.subtitle,
-      artUri: station.logoUrl == null ? null : Uri.tryParse(station.logoUrl!),
+  @override
+  Future<List<MediaItem>> getChildren(
+    String parentMediaId, [
+    Map<String, dynamic>? options,
+  ]) async {
+    await _ensureCatalog();
+    final stations = catalog?.stations ?? const <Station>[];
+    final items = _browseTree.children(
+      parentMediaId: parentMediaId,
+      stations: stations,
+      favoriteIds: favorites.value,
+      current: current,
     );
+    final playable = _browseTree.stationsFor(
+      parentMediaId: parentMediaId,
+      stations: stations,
+      favoriteIds: favorites.value,
+    );
+    if (playable.isNotEmpty) _browseQueue = playable;
+    return items;
+  }
+
+  @override
+  ValueStream<Map<String, dynamic>> subscribeToChildren(String parentMediaId) =>
+      _browseChanged;
+
+  @override
+  Future<MediaItem?> getMediaItem(String mediaId) async {
+    await _ensureCatalog();
+    return _browseTree.itemFor(
+      mediaId: mediaId,
+      stations: catalog?.stations ?? const <Station>[],
+      current: current,
+    );
+  }
+
+  @override
+  Future<void> playFromMediaId(
+    String mediaId, [
+    Map<String, dynamic>? extras,
+  ]) async {
+    await _ensureCatalog();
+    final stations = catalog?.stations ?? const <Station>[];
+    final station = _browseTree.stationById(stations, mediaId);
+    if (station == null) return;
+    final queue = _browseQueue.any((item) => item.id == station.id)
+        ? _browseQueue
+        : stations;
+    await playStation(station, fromQueue: queue);
+  }
+
+  Future<void> _ensureCatalog() async {
+    final repository = catalog;
+    if (repository == null || repository.stations.isNotEmpty) return;
+    await repository.loadCache();
+    if (repository.stations.isEmpty) {
+      await repository.sync();
+    }
+  }
+
+  void _notifyBrowseChanged() {
+    if (!_browseChanged.isClosed) {
+      _browseChanged.add(const {});
+    }
+  }
+
+  MediaItem _mediaItemFor(Station station) {
+    final item = _browseTree.stationItem(station);
+    final liveTitle = icyTitle;
+    if (liveTitle == null) return item;
+    return item.copyWith(title: liveTitle, displayTitle: liveTitle);
   }
 
   void _broadcastState() {
@@ -216,6 +295,9 @@ class RadioPlayer extends BaseAudioHandler with ChangeNotifier {
 
   Future<void> disposePlayer() async {
     _sleepTimer?.cancel();
+    catalog?.removeListener(_notifyBrowseChanged);
+    favorites.removeListener(_notifyBrowseChanged);
+    await _browseChanged.close();
     await _webAudio.stop();
     await _player.dispose();
   }

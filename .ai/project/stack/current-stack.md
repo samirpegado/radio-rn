@@ -16,10 +16,11 @@ Document the real stack currently used by the repository.
 
 ## Decisions and notes
 
-- App Flutter (`radio_rn`) para Android, iOS e web/PWA.
+- App Flutter (`radio_rn`) para Android e web/PWA. Sem publicação iOS.
 - UI Material 3 com tema do kit em `lib/theme/radio_rn_theme.dart` e `material_ui`.
 - Áudio: `just_audio`, `audio_session` e `audio_service`.
+- Android Auto: `MediaBrowserService` do `audio_service` e árvore em `lib/audio/car_browse_tree.dart`.
 - Catálogo: REST do Supabase com `http`; cache e favoritos em `shared_preferences`.
 - Sem Riverpod neste app: `CatalogRepository` e `RadioPlayer` são `ChangeNotifier`.
-- `applicationId`: `com.sgapps.radio_rn`. Bundle iOS: `com.sgapps.radioRn`.
+- `applicationId`: `com.sgapps.radio_rn`. Sem publicação na App Store.
 - Especificação de produto: `PROJECT.md`.

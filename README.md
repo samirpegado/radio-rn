@@ -6,27 +6,30 @@ O catálogo (nome, cidade, frequência e URL do stream) vem do Supabase. Favorit
 
 ## Estado atual
 
-O app já abre com o tema do kit, lista o catálogo do Supabase, busca, filtra por cidade, guarda favoritos e toca o stream. A especificação está em [`PROJECT.md`](PROJECT.md). O plano está em [`PLAN.md`](PLAN.md). Android Auto e CarPlay ainda não foram ligados.
+O app já abre com o tema do kit, lista o catálogo do Supabase, busca, filtra por cidade, guarda favoritos e toca o stream. No Android, o Android Auto lista Favoritos, Cidades e Todas e controla o play. A especificação está em [`PROJECT.md`](PROJECT.md). O plano está em [`PLAN.md`](PLAN.md). A publicação prevista é Android e PWA. CarPlay e App Store ficam de fora.
 
 ## O que o app faz
 
 - Lista as rádios do RN com busca e filtro por cidade
 - Toca o stream ao vivo, com mini player, timer de sono e controles
 - No celular, usa `audio_service` para segundo plano e notificação
+- No Android Auto, lista Favoritos, Cidades e Todas e controla a reprodução
 - Guarda favoritos localmente
 - Consulta o Supabase ao abrir: baixa a lista de novo só se a revisão do catálogo mudou
 - Funciona com o cache local quando não há rede
 - Oferece a versão web como PWA: instalável, com cache do app e o mesmo catálogo
+- Em tela larga, mostra a lista e o player lado a lado
 - Oferece doação voluntária via Pix (Android e web) e contato por e-mail
+- Publica a política de privacidade no app e em `privacy.html`
 
 ## Stack
 
 | Camada | Tecnologia |
 | --- | --- |
-| App | Flutter / Dart (Android, iOS e web) |
-| Áudio | `just_audio` + `audio_service` + `audio_session` no celular; áudio HTML5 na web |
+| App | Flutter / Dart (Android e web) |
+| Áudio | `just_audio` + `audio_service` + `audio_session` no Android; áudio HTML5 na web |
 | Web | PWA: `manifest.json`, `web/sw.js`, ícones do kit |
-| Carro | Android Auto via `audio_service`; CarPlay via `flutter_carplay` (ainda não integrado) |
+| Carro | Android Auto via `audio_service` (Favoritos, Cidades, Todas) |
 | Backend | Supabase (Postgres + API REST, leitura anônima) |
 | Cache e favoritos | `shared_preferences` |
 | Identidade | kit em `radio_rn_kit/` (tema, fontes Sora, ícones, splash) |
@@ -34,7 +37,7 @@ O app já abre com o tema do kit, lista o catálogo do Supabase, busca, filtra p
 ## Pré-requisitos
 
 - Flutter stable (SDK Dart `^3.14.4`)
-- Xcode (iOS / CarPlay) e Android Studio (Android / Android Auto)
+- Android Studio (Android / Android Auto)
 - Chrome ou outro navegador para a versão web / PWA
 - Projeto Supabase com o schema descrito em `PROJECT.md`
 
@@ -52,7 +55,7 @@ flutter run -d chrome
 flutter build web --pwa-strategy=none
 ```
 
-O favicon da web fica em `web/favicon.ico` e `web/favicon.png`. Os ícones de launcher do Android e do iOS saem de `assets/launcher/app_icon.png`.
+O favicon da web fica em `web/favicon.ico` e `web/favicon.png`. O ícone de launcher do Android sai de `assets/launcher/app_icon.png`.
 
 A PWA só fica instalável depois do build de produção, servido em HTTPS. O `--pwa-strategy=none` evita o service worker antigo do Flutter, que hoje só se desregistra.
 
@@ -69,22 +72,24 @@ A única comunicação com o backend é essa leitura do catálogo. Favoritos, vo
 
 ## Carro
 
-Android Auto e CarPlay mostram templates nativos do sistema, não a UI Flutter do celular. Essa integração ainda está nas fases 5 e 6 do plano. O CarPlay exige o entitlement `com.apple.developer.carplay-audio`, pedido à Apple com antecedência.
+O Android Auto mostra templates nativos do sistema, não a UI Flutter do celular. A árvore é Favoritos, Cidades e Todas; o toque inicia o stream e a tela Now Playing controla play, pause, próxima e anterior. O teste no Desktop Head Unit e em um carro real ainda precisa ser feito neste ambiente. CarPlay fica de fora.
 
 ## Web (PWA)
 
-A versão web usa o mesmo catálogo, cache e favoritos. Depois do `flutter build web`, o site precisa de HTTPS para o navegador oferecer a instalação. Streams só em HTTP ou sem CORS podem falhar no navegador mesmo quando tocam no app nativo.
+A versão web usa o mesmo catálogo, cache e favoritos. Em tela larga, a lista fica à esquerda e o player à direita. Depois do `flutter build web --base-href /radio-rn/ --pwa-strategy=none`, o site precisa de HTTPS para o navegador oferecer a instalação. A publicação fica no GitHub Pages: `https://samirpegado.github.io/radio-rn/`. A política de privacidade pública fica em `https://samirpegado.github.io/radio-rn/privacy.html`. Streams só em HTTP ou sem CORS podem falhar no navegador mesmo quando tocam no app nativo.
 
 ## Publicação
 
 - Nome: **Radio RN**
 - Android: `com.sgapps.radio_rn`
-- iOS: `com.sgapps.radioRn`
+- Publicação: Play Store e PWA
+- Sem App Store, sem CarPlay
 - Sem SDK de anúncios, sem login, sem compra in-app
-- Doação Pix oculta no iOS (regra 3.1.1 da App Store), como no kit
+- Doação Pix no Android e na web
 
 ## Documentos
 
 - [`PROJECT.md`](PROJECT.md) — produto, regras, dados e arquitetura
 - [`PLAN.md`](PLAN.md) — fases de implementação
+- [`PRIVACY.md`](PRIVACY.md) — política de privacidade
 - [`radio_rn_kit/LEIA-ME.md`](radio_rn_kit/LEIA-ME.md) — integração da identidade visual

@@ -2,7 +2,7 @@
 
 Este plano segue [`PROJECT.md`](PROJECT.md). Cada fase entrega algo testável. A ordem prioriza catálogo + cache, depois player, depois carro e PWA.
 
-Estado atual: fases 0 a 4 e o catálogo inicial já estão no app. Faltam Android Auto, CarPlay, publicação nas lojas e o checklist completo de streams. Identificadores: `com.sgapps.radio_rn` / `com.sgapps.radioRn`.
+Estado atual: fases 0 a 5 e o catálogo inicial já estão no app. Faltam publicação na Play Store, PWA em HTTPS e o checklist completo de streams. CarPlay e publicação iOS ficam de fora. Identificador Android: `com.sgapps.radio_rn`.
 
 ---
 
@@ -19,7 +19,7 @@ Estado atual: fases 0 a 4 e o catálogo inicial já estão no app. Faltam Androi
 7. Adicionar `.env` / `--dart-define` ao `.gitignore` se ainda não estiver coberto.
 8. Conferir a PWA: `web/index.html` em português, `manifest.json` com nome Radio RN, ícones do kit, `theme-color` `#0B3A5B` e `web/sw.js` registrado.
 
-**Pronto quando:** o app abre com splash, tema e tipografia do kit, em Android, iOS e Chrome.
+**Pronto quando:** o app abre com splash, tema e tipografia do kit, em Android e Chrome.
 
 **Status:** feito.
 
@@ -96,7 +96,7 @@ Estado atual: fases 0 a 4 e o catálogo inicial já estão no app. Faltam Androi
 
 1. Integrar `just_audio`, `audio_session` (preset de música) e `audio_service`.
 2. `RadioAudioHandler`: play, pause, stop, skip previous/next, volume.
-3. Configurar Android (permissões, foreground service, `AudioServiceActivity`) e iOS (`UIBackgroundModes` audio).
+3. Configurar Android (permissões, foreground service, `AudioServiceActivity`).
 4. Mini player na base da lista + tela de player com os ícones do kit.
 5. Anterior / próxima percorrem a lista visível (todas, favoritos ou cidade).
 6. Se o stream principal falhar, tentar `stream_url_backup`.
@@ -107,7 +107,7 @@ Estado atual: fases 0 a 4 e o catálogo inicial já estão no app. Faltam Androi
 
 **Pronto quando:** uma rádio toca, continua com a tela bloqueada, os controles da notificação funcionam e o timer pausa no tempo escolhido. Na web, o mesmo player toca no Chrome (sem exigir segundo plano nativo).
 
-**Status:** player, mini player, timer e fallback de stream estão no app. A web toca via áudio HTML5. Falta validar segundo plano e notificação em aparelho Android/iOS.
+**Status:** player, mini player, timer e fallback de stream estão no app. A web toca via áudio HTML5. Falta validar segundo plano e notificação em aparelho Android.
 
 ---
 
@@ -124,22 +124,13 @@ Estado atual: fases 0 a 4 e o catálogo inicial já estão no app. Faltam Androi
 
 **Pronto quando:** no DHU (e depois em um carro ou head unit real), dá para abrir Favoritos, escolher uma rádio e controlar a reprodução.
 
+**Status:** código integrado (`automotive_app_desc.xml`, `getChildren`, `playFromMediaId`, árvore Favoritos / Cidades / Todas). Falta validar no DHU e em um carro real.
+
 ---
 
 ## Fase 6 — CarPlay
 
-**Objetivo:** a mesma experiência no carro Apple.
-
-1. Pedir à Apple o entitlement `com.apple.developer.carplay-audio` **no início desta fase** (a aprovação pode demorar).
-2. Integrar `flutter_carplay` (templates `CPListTemplate`) ligado ao mesmo `AudioHandler`.
-3. Árvore igual à do Android Auto.
-4. Now Playing via `audio_service` (`MPNowPlayingInfoCenter`).
-5. Garantir que o engine Flutter e o handler inicializam se o CarPlay abrir o app com o telefone bloqueado.
-6. Testar no simulador CarPlay do Xcode e, quando possível, em um carro ou adaptador.
-
-**Pronto quando:** no CarPlay, a lista aparece, o toque inicia o stream e a tela Now Playing controla o áudio.
-
-Enquanto o entitlement não sai, o restante do app iOS (lista, player, segundo plano) segue normalmente.
+**Status:** fora do escopo. Não haverá CarPlay nem publicação na App Store.
 
 ---
 
@@ -153,9 +144,11 @@ Enquanto o entitlement não sai, o restante do app iOS (lista, player, segundo p
 4. Confirmar instalação: manifesto válido, ícones 192/512, `display: standalone`, service worker ativo, HTTPS.
 5. Cache do catálogo e favoritos no armazenamento local do navegador; mesma checagem de revisão na abertura.
 6. Checklist de streams na web: HTTPS e reprodução no navegador (CORS). Anotar rádios que só tocam no app nativo.
-7. Publicar o build em hospedagem HTTPS (a escolher: Firebase Hosting, Cloudflare Pages ou equivalente).
+7. Publicar o build no GitHub Pages, em HTTPS.
 
 **Pronto quando:** no Chrome, dá para instalar o Radio RN, abrir a lista em cache, favoritar e tocar uma rádio. Lighthouse (ou o painel Application do DevTools) reconhece a PWA.
+
+**Status:** layout largo, `privacy.html` e PWA em `https://samirpegado.github.io/radio-rn/`. Falta o checklist de streams na web.
 
 ---
 
@@ -163,16 +156,16 @@ Enquanto o entitlement não sai, o restante do app iOS (lista, player, segundo p
 
 **Objetivo:** fechar o MVP para publicação.
 
-1. Tela de doação do kit; Pix oculto no iOS.
+1. Tela de doação do kit; Pix visível no Android e na web.
 2. Tratar logos ausentes ou quebradas com o símbolo do app.
 3. Acessibilidade: labels nos botões de play, favorito e timer.
 4. Ícone 512 e recurso gráfico da Play Store já estão no kit.
-5. Textos da ficha: gratuito, sem anúncios, rádios do RN, Android Auto, CarPlay e PWA.
-6. Política de privacidade curta: sem conta; favoritos locais; o app lê o catálogo e reproduz streams de terceiros.
-7. Checklist de streams: cada rádio ativa toca em Android, iOS e, quando o stream permitir, na web.
+5. Textos da ficha: gratuito, sem anúncios, rádios do RN, Android Auto e PWA.
+6. Política de privacidade curta: sem conta; favoritos locais; o app lê o catálogo e reproduz streams de terceiros. Feito em `PRIVACY.md`, no app e em `web/privacy.html`.
+7. Checklist de streams: cada rádio ativa toca em Android e, quando o stream permitir, na web.
 8. Testes manuais offline, troca de rádio, favorito de rádio depois desativada.
 
-**Pronto quando:** os critérios da seção 16 de `PROJECT.md` estão atendidos e o app pode ir para teste interno nas lojas e a PWA pode ir ao ar.
+**Pronto quando:** os critérios da seção 16 de `PROJECT.md` estão atendidos e o app pode ir para teste interno na Play Store e a PWA pode ir ao ar.
 
 ---
 
@@ -183,7 +176,7 @@ Enquanto o entitlement não sai, o restante do app iOS (lista, player, segundo p
 1. Montar planilha: nome, cidade, frequência, site, URL do stream, reserva, logo.
 2. Partir dos sites oficiais; diretórios públicos só para descobrir nomes.
 3. Validar cada stream fora do navegador e, quando possível, no Chrome.
-4. Preferir HTTPS; anotar rádios só em HTTP (podem falhar no iOS/Android modernos e na PWA).
+4. Preferir HTTPS; anotar rádios só em HTTP (podem falhar no Android moderno e na PWA).
 5. Publicar primeiro as principais de Natal, Mossoró, Parnamirim, Caicó e demais cidades com stream estável.
 6. Rádio sem stream estável não entra como ativa.
 7. Qualquer inclusão ou correção sobe a revisão; o app pega na próxima abertura.
@@ -201,9 +194,8 @@ Fase 0 Fundação
                └─ Fase 3 Lista e favoritos
                      └─ Fase 4 Player
                            ├─ Fase 5 Android Auto
-                           ├─ Fase 6 CarPlay (entitlement em paralelo)
                            └─ Fase 7 Web PWA
-                                 └─ Fase 8 Lojas
+                                 └─ Fase 8 Play Store e PWA
 Fase 9 Catálogo real  ← pode começar depois da Fase 1
 ```
 
@@ -215,8 +207,7 @@ Fase 9 Catálogo real  ← pode começar depois da Fase 1
 | Stream HTTP bloqueado | Exigir HTTPS ou documentar a exceção por emissora |
 | Stream toca no app e falha na PWA | Checklist de CORS e HTTPS na web; a rádio pode continuar ativa no celular |
 | Emissora troca o servidor | Atualizar o banco; a revisão avisa o app |
-| CarPlay entitlement atrasado | Pedir cedo; lançar iOS sem CarPlay se a loja permitir, e ativar depois |
-| Android Auto / CarPlay limitam o tamanho da lista | Favoritos e cidades primeiro; lista completa em seguida |
+| Android Auto limita o tamanho da lista | Favoritos e cidades primeiro; lista completa em seguida |
 | Logo de terceiros | Preferir arquivo enviado pela rádio ou o símbolo do app |
 | Contexto `.ai/` ainda descreve outro produto | Atualizar overview, stack e requisitos quando a implementação começar |
 
@@ -226,4 +217,5 @@ Fase 9 Catálogo real  ← pode começar depois da Fase 1
 - Painel admin próprio (o Table Editor do Supabase basta no MVP)
 - Proxy de áudio
 - App desktop nativo
-- Android Auto e CarPlay na PWA
+- CarPlay e publicação na App Store
+- Android Auto na PWA
